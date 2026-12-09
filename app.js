@@ -91,56 +91,7 @@ function openFromHash() {
 
 window.portfolioApp = { showSection };
 
-// ====== MENU BAR (MOBILE) ======
-const menuToggle = document.getElementById("menu-toggle");
-const navLinksContainer = document.getElementById("nav-links");
-
-if (menuToggle && navLinksContainer) {
-    const mobileMenu = window.matchMedia("(max-width: 960px)");
-
-    const setMenuState = (open) => {
-        navLinksContainer.classList.toggle("active", open);
-        menuToggle.setAttribute("aria-expanded", String(open));
-        menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-        menuToggle.textContent = open ? "×" : "☰";
-        document.body.classList.toggle("nav-open", open && mobileMenu.matches);
-    };
-
-    menuToggle.addEventListener("click", () => {
-        setMenuState(!navLinksContainer.classList.contains("active"));
-    });
-
-    // Fechar menu ao clicar em um link mobile
-    navLinksContainer.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            if (mobileMenu.matches) setMenuState(false);
-        });
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && navLinksContainer.classList.contains("active")) {
-            setMenuState(false);
-            menuToggle.focus();
-        }
-    });
-
-    document.addEventListener("click", (event) => {
-        if (mobileMenu.matches && navLinksContainer.classList.contains("active") &&
-            !event.target.closest(".nav-content")) {
-            setMenuState(false);
-        }
-    });
-
-    mobileMenu.addEventListener("change", () => setMenuState(false));
-}
-
-const siteHeader = document.querySelector(".header");
-const updateHeader = () => siteHeader?.classList.toggle("scrolled", window.scrollY > 12);
-window.addEventListener("scroll", updateHeader, { passive: true });
-updateHeader();
-
 // Navegação customizada para os itens dinâmicos
-ctaLogin?.addEventListener("click", () => showSection(ctaLogin.dataset.target || "login"));
 navAdmin.addEventListener("click", (e) => { e.preventDefault(); showSection('admin'); });
 navPerguntas.addEventListener("click", (e) => { e.preventDefault(); showSection('perguntas'); });
 

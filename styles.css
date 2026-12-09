@@ -1499,6 +1499,12 @@ footer {
 }
 
 .menu-toggle {
+    display: none;
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
     width: 44px;
     height: 44px;
     align-items: center;

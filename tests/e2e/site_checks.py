@@ -1,4 +1,4 @@
-"""Checagens do redesign. Cada check_<nome>(browser, base) lança AssertionError se falhar.
+﻿"""Checagens do redesign. Cada check_<nome>(browser, base) lança AssertionError se falhar.
 
 Uso: python tests/e2e/site_checks.py [--base http://localhost:8000] [nomes...]
 Sem nomes, roda todas. Sai com código 1 se alguma falhar.
@@ -171,6 +171,67 @@ def check_esc_closes_login(browser, base):
         page.locator("#login").wait_for(state="visible", timeout=10000)
         page.keyboard.press("Escape")
         page.locator("#login").wait_for(state="hidden", timeout=3000)
+    finally:
+        ctx.close()
+
+
+# ---------- Task 4: Firebase adiado ----------
+def wait_js(page, expr: str, timeout_ms: int = 10000) -> None:
+    """Como wait_for_function, mas sem eval na página (a CSP do site bloqueia unsafe-eval)."""
+    waited = 0
+    while waited <= timeout_ms:
+        if page.evaluate(expr):
+            return
+        page.wait_for_timeout(200)
+        waited += 200
+    raise AssertionError(f"tempo esgotado esperando: {expr}")
+
+
+@check
+def check_no_firebase_before_load(browser, base):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    state = {"loaded": False, "early": []}
+    page.on("load", lambda: state.__setitem__("loaded", True))
+    page.on("request", lambda r: state["early"].append(r.url)
+            if "gstatic.com/firebasejs" in r.url and not state["loaded"] else None)
+    try:
+        page.goto(base + "/", wait_until="load")
+        assert not state["early"], f"Firebase baixado antes do load: {state['early'][:2]}"
+        wait_js(page, "document.querySelectorAll('#projetos-lista .window-pane').length >= 1")
+        wait_js(page, "document.querySelectorAll('#certificados-lista .window-pane').length >= 1")
+    finally:
+        ctx.close()
+
+
+@check
+def check_cta_early(browser, base):
+    ctx, page = new_page(browser, base, wait="domcontentloaded")
+    try:
+        page.locator("#cta-login").click(timeout=300)
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+    finally:
+        ctx.close()
+
+
+@check
+def check_mobile_menu_early(browser, base):
+    ctx, page = new_page(browser, base, 375, 812, wait="domcontentloaded")
+    try:
+        page.locator("#menu-toggle").click(timeout=300)
+        assert page.get_attribute("#menu-toggle", "aria-expanded") == "true", "menu não abriu"
+        assert page.locator(".nav-links.active").count() == 1, ".nav-links sem .active"
+        page.keyboard.press("Escape")
+        assert page.get_attribute("#menu-toggle", "aria-expanded") == "false", "Esc não fechou o menu"
+    finally:
+        ctx.close()
+
+
+@check
+def check_session_restore_hook(browser, base):
+    ctx, page = new_page(browser, base, wait="load")
+    try:
+        wait_js(page, "window.portfolioApp && typeof window.portfolioApp.showSection === 'function'")
     finally:
         ctx.close()
 

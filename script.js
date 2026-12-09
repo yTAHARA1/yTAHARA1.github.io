@@ -90,6 +90,86 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+    // ====== MENU BAR (MOBILE) ======
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinksContainer = document.getElementById("nav-links");
+
+    if (menuToggle && navLinksContainer) {
+        const mobileMenu = window.matchMedia("(max-width: 960px)");
+
+        const setMenuState = (open) => {
+            navLinksContainer.classList.toggle("active", open);
+            menuToggle.setAttribute("aria-expanded", String(open));
+            menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+            menuToggle.textContent = open ? "×" : "☰";
+            document.body.classList.toggle("nav-open", open && mobileMenu.matches);
+        };
+
+        menuToggle.addEventListener("click", () => {
+            setMenuState(!navLinksContainer.classList.contains("active"));
+        });
+
+        // Delegação: também fecha ao clicar nos links que só aparecem depois do login.
+        navLinksContainer.addEventListener("click", (event) => {
+            if (event.target.closest("a") && mobileMenu.matches) setMenuState(false);
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && navLinksContainer.classList.contains("active")) {
+                setMenuState(false);
+                menuToggle.focus();
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (mobileMenu.matches && navLinksContainer.classList.contains("active") &&
+                !event.target.closest(".nav-content")) {
+                setMenuState(false);
+            }
+        });
+
+        mobileMenu.addEventListener("change", () => setMenuState(false));
+    }
+
+    const siteHeader = document.querySelector(".header");
+    const updateHeader = () => siteHeader?.classList.toggle("scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    updateHeader();
+
+
+    // ====== FIREBASE SOB DEMANDA ======
+    // O app.js (login, Q&A, admin, cases e certificados) só é baixado depois que a página aparece,
+    // ou na hora, se o visitante pedir o login ou abrir um link direto para essas áreas.
+    let appPromise = null;
+    function loadApp() {
+        if (!appPromise) {
+            appPromise = import("./app.js?v=14").catch((error) => {
+                appPromise = null;
+                console.error("Não foi possível carregar o módulo do site.", error);
+                throw error;
+            });
+        }
+        return appPromise;
+    }
+
+    const ctaLogin = document.getElementById("cta-login");
+    ctaLogin?.addEventListener("click", () => {
+        loadApp().then(() => window.portfolioApp?.showSection(ctaLogin.dataset.target || "login"));
+    });
+
+    if (["#login", "#perguntas", "#admin"].includes(window.location.hash)) {
+        loadApp();
+    } else {
+        window.addEventListener("load", () => {
+            if ("requestIdleCallback" in window) {
+                window.requestIdleCallback(() => loadApp(), { timeout: 2000 });
+            } else {
+                window.setTimeout(loadApp, 1500);
+            }
+        });
+    }
+
+
     console.log("%c>>> Inicializando ambiente Emilio Tahara", "color: #00ff88; font-weight: bold; font-family: monospace; font-size: 14px;");
     console.log("%c[OK] Infraestrutura pronta.", "color: #00ff88; font-family: monospace;");
     console.log("%c[OK] Segurança validada.", "color: #00ff88; font-family: monospace;");
