@@ -1,0 +1,6 @@
+﻿== 1440px CLS=0.0002 shifts=[{'t': 486, 'v': 0.0002, 'src': 'nav-links,nav-item,accent'}]
+   HTTP 403 https://content-firebaseappcheck.googleapis.com/v1/projects/portifolioemiliotahara/apps/1:1053679157139:web:190fc0e7dec7ebd9d43266:exchangeDebugToken?key=AIzaSy
+   console.error: Failed to load resource: the server responded with a status of 403 ()
+== 375px CLS=0.0000 shifts=[{'t': 415, 'v': 0, 'src': 'accent'}]
+   HTTP 403 https://content-firebaseappcheck.googleapis.com/v1/projects/portifolioemiliotahara/apps/1:1053679157139:web:190fc0e7dec7ebd9d43266:exchangeDebugToken?key=AIzaSy
+   console.error: Failed to load resource: the server responded with a status of 403 ()

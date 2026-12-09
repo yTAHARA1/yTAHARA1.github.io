@@ -342,6 +342,70 @@ def check_text_dim_unused_small(browser, base):
     assert not hits, f"color: var(--text-dim) nas linhas {hits}"
 
 
+# ---------- Task 7: CLS e console ----------
+# Erros de terceiros, fora do código do site (investigados na Task 7):
+KNOWN_EXTERNAL_ERRORS = [
+    # App Check em localhost: token de depuração ainda não cadastrado no Console (ver SECURITY.md). Só local.
+    ("exchangeDebugToken", 403),
+    # reCAPTCHA Enterprise (provedor do App Check): endpoint interno 'clr' responde 400 em Chromium
+    # automatizado/headless; acontece igual no site publicado antes do redesign. Não é chamado pelo site.
+    ("recaptcha/enterprise/clr", 400),
+]
+
+CLS_OBSERVER = """
+window.__cls = 0;
+new PerformanceObserver((list) => {
+  for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+}).observe({type: 'layout-shift', buffered: true});
+"""
+
+
+@check
+def check_cls(browser, base):
+    for w, h in [(1440, 900), (375, 812)]:
+        ctx = browser.new_context(viewport={"width": w, "height": h})
+        ctx.add_init_script(CLS_OBSERVER)
+        page = ctx.new_page()
+        try:
+            page.goto(base + "/", wait_until="load")
+            page.wait_for_timeout(8000)  # cobre a animação e a chegada do Firebase
+            cls = page.evaluate("window.__cls")
+            assert cls < 0.1, f"{w}px: CLS {cls:.3f}"
+        finally:
+            ctx.close()
+
+
+@check
+def check_console_clean(browser, base):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    bad_http, console_errors = [], []
+    known_failures = 0
+
+    def on_response(r):
+        nonlocal known_failures
+        if r.status < 400:
+            return
+        if any(k in r.url and r.status == s for k, s in KNOWN_EXTERNAL_ERRORS):
+            known_failures += 1
+        else:
+            bad_http.append(f"{r.status} {r.url[:120]}")
+
+    page.on("response", on_response)
+    page.on("console", lambda m: console_errors.append(m.text[:160]) if m.type == "error" else None)
+    page.on("pageerror", lambda e: console_errors.append(f"pageerror: {e}"))
+    try:
+        page.goto(base + "/", wait_until="load")
+        page.wait_for_timeout(10000)
+        assert not bad_http, f"respostas com erro não conhecidas: {bad_http}"
+        resource = [e for e in console_errors if e.startswith("Failed to load resource")]
+        other = [e for e in console_errors if not e.startswith("Failed to load resource")]
+        assert not other, f"erros de console: {other}"
+        assert len(resource) <= known_failures, f"{len(resource)} falhas de recurso, só {known_failures} conhecidas"
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")
