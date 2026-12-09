@@ -114,6 +114,67 @@ def check_logs_animate(browser, base):
         ctx.close()
 
 
+# ---------- Task 3: Entrar fora do menu ----------
+PRIVACY_EMAIL = "emilio.tahara01@gmail.com"
+
+
+@check
+def check_nav_no_login(browser, base):
+    ctx, page = new_page(browser, base)
+    try:
+        assert "Entrar" not in page.locator(".nav-links").inner_text(), "menu ainda mostra Entrar"
+        assert page.locator("#nav-login").count() == 0, "#nav-login ainda existe"
+    finally:
+        ctx.close()
+
+
+@check
+def check_cta_opens_login(browser, base):
+    ctx, page = new_page(browser, base, wait="load")
+    try:
+        page.locator("#cta-login").click()
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+    finally:
+        ctx.close()
+
+
+@check
+def check_hash_login(browser, base):
+    ctx, page = new_page(browser, base, path="/#login")
+    try:
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+    finally:
+        ctx.close()
+
+
+@check
+def check_privacy_note(browser, base):
+    ctx, page = new_page(browser, base, path="/#login")
+    try:
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+        note = page.locator("#auth-privacy")
+        assert note.count() == 1, "#auth-privacy não existe"
+        assert not note.is_visible(), "aviso visível no modo Entrar"
+        page.locator("#toggle-auth").click()
+        assert note.is_visible(), "aviso invisível no modo Cadastro"
+        assert PRIVACY_EMAIL in note.inner_text(), "aviso sem o e-mail"
+        page.locator("#toggle-auth").click()
+        assert not note.is_visible(), "aviso continua visível ao voltar para Entrar"
+    finally:
+        ctx.close()
+
+
+@check
+def check_esc_closes_login(browser, base):
+    ctx, page = new_page(browser, base, path="/#login")
+    try:
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+        page.keyboard.press("Escape")
+        page.locator("#login").wait_for(state="hidden", timeout=3000)
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")

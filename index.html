@@ -90,7 +90,6 @@
                 <a href="#projeto" class="nav-item">Case Studies</a>
                 <a href="#perguntas" id="nav-perguntas" class="nav-item" style="display: none;">Blog Q&A</a>
                 <a href="#admin" id="nav-admin" class="nav-item accent" style="display: none;">Administração</a>
-                <a href="#login" id="nav-login" class="btn-outline nav-item">Entrar</a>
                 <a href="#" id="nav-logout" class="btn-outline" style="display: none;">Sair</a>
             </nav>
         </div>
@@ -284,6 +283,27 @@
         </div>
     </section>
 
+    <!-- ======== CONVITE PARA O Q&A (acesso ao login) ======== -->
+    <section class="participe" id="participe">
+        <div class="container">
+            <div class="window-pane participe-box">
+                <div class="window-header">
+                    <div class="window-controls">
+                        <span class="control-dot close"></span>
+                        <span class="control-dot minimize"></span>
+                        <span class="control-dot maximize"></span>
+                    </div>
+                    <span class="window-title">send_question.sh</span>
+                </div>
+                <div class="window-body">
+                    <h2>Tem uma pergunta sobre <span class="accent">infraestrutura, Python ou carreira?</span></h2>
+                    <p>Entre e envie.</p>
+                    <button type="button" id="cta-login" class="btn-secondary" data-target="login">Entrar / Cadastrar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ======== ÁREA DE LOGIN/REGISTRO ======== -->
     <section class="spa-section" id="login" style="display: none;">
         <div class="container auth-container">
@@ -351,6 +371,10 @@
                             <span id="auth-switch-label">Não tem conta?</span>
                             <a href="#" id="toggle-auth">Cadastre-se</a>
                         </p>
+
+                        <p id="auth-privacy" class="auth-privacy" hidden>Seu nome e e-mail são usados só para sua
+                            conta e suas perguntas. Para excluir seus dados, escreva para
+                            emilio.tahara01@gmail.com.</p>
                     </form>
                 </div>
             </div>
@@ -565,7 +589,7 @@
     </footer>
 
     <script src="script.js?v=6"></script>
-    <script type="module" src="app.js?v=13"></script>
+    <script type="module" src="app.js?v=14"></script>
 </body>
 
 </html>

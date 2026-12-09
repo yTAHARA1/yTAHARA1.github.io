@@ -51,7 +51,7 @@ const projectAdminCache = new Map();
 const certificateAdminCache = new Map();
 
 // ====== ELEMENTOS DOM ======
-const navLogin = document.getElementById("nav-login");
+const ctaLogin = document.getElementById("cta-login");
 const navLogout = document.getElementById("nav-logout");
 const navAdmin = document.getElementById("nav-admin");
 const navPerguntas = document.getElementById("nav-perguntas");
@@ -72,6 +72,24 @@ function showSection(id) {
         document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
     }, 100);
 }
+
+// Faixa "Tem uma pergunta?": leva ao login sem sessão e ao Q&A com sessão.
+function updateCta(loggedIn) {
+    if (!ctaLogin) return;
+    ctaLogin.dataset.target = loggedIn ? "perguntas" : "login";
+    ctaLogin.textContent = loggedIn ? "Ir para o Q&A" : "Entrar / Cadastrar";
+}
+
+// Links diretos (#login, #perguntas, #admin) abrem a seção certa depois que a sessão é conhecida.
+function openFromHash() {
+    const id = window.location.hash.slice(1);
+    if (!["login", "perguntas", "admin"].includes(id)) return;
+    if (id === "perguntas" && currentUser) showSection("perguntas");
+    else if (id === "admin" && currentRole === "admin") showSection("admin");
+    else if (!currentUser) showSection("login");
+}
+
+window.portfolioApp = { showSection };
 
 // ====== MENU BAR (MOBILE) ======
 const menuToggle = document.getElementById("menu-toggle");
@@ -122,7 +140,7 @@ window.addEventListener("scroll", updateHeader, { passive: true });
 updateHeader();
 
 // Navegação customizada para os itens dinâmicos
-navLogin.addEventListener("click", (e) => { e.preventDefault(); showSection('login'); });
+ctaLogin?.addEventListener("click", () => showSection(ctaLogin.dataset.target || "login"));
 navAdmin.addEventListener("click", (e) => { e.preventDefault(); showSection('admin'); });
 navPerguntas.addEventListener("click", (e) => { e.preventDefault(); showSection('perguntas'); });
 
@@ -140,7 +158,7 @@ async function applyAuthState(user) {
     if (!user) {
         currentUser = null;
         currentRole = "user";
-        navLogin.style.display = "block";
+        updateCta(false);
         navLogout.style.display = "none";
         hideRestrictedAreas();
         return;
@@ -151,7 +169,7 @@ async function applyAuthState(user) {
     if (!user.emailVerified) {
         currentUser = null;
         currentRole = "user";
-        navLogin.style.display = "block";
+        updateCta(false);
         secLogin.style.display = "block";
         hideRestrictedAreas();
         authVerifyBanner?.classList.add("visible");
@@ -173,7 +191,7 @@ async function applyAuthState(user) {
 
         currentUser = user;
         currentRole = userDoc.data().role === "admin" ? "admin" : "user";
-        navLogin.style.display = "none";
+        updateCta(true);
         navLogout.style.display = "block";
         secLogin.style.display = "none";
         navPerguntas.style.display = "block";
@@ -202,12 +220,20 @@ async function applyAuthState(user) {
     } catch (error) {
         currentUser = null;
         currentRole = "user";
+        updateCta(false);
         hideRestrictedAreas();
         showFirebaseError(error, "Não foi possível validar seu perfil. Tente entrar novamente.");
     }
 }
 
-onAuthStateChanged(auth, applyAuthState);
+let hashHandled = false;
+onAuthStateChanged(auth, async (user) => {
+    await applyAuthState(user);
+    if (!hashHandled) {
+        hashHandled = true;
+        openFromHash();
+    }
+});
 
 // Logout
 navLogout.addEventListener("click", async (e) => {
@@ -234,6 +260,7 @@ const authForgotLink    = document.getElementById("auth-forgot-link");
 const authResendVerify  = document.getElementById("auth-resend-verify");
 const authPassword      = document.getElementById("auth-senha");
 const passwordRequirements = document.getElementById("password-requirements");
+const authPrivacy = document.getElementById("auth-privacy");
 
 function updatePasswordRequirements() {
     if (!authPassword || !passwordRequirements) return;
@@ -270,6 +297,7 @@ toggleAuth.addEventListener("click", (e) => {
         authPassword?.setAttribute("minlength", "12");
         authPassword?.setAttribute("aria-describedby", "password-requirements");
         if (passwordRequirements) passwordRequirements.hidden = false;
+        if (authPrivacy) authPrivacy.hidden = false;
         updatePasswordRequirements();
     } else {
         authTitle.innerText = "Acessar conta";
@@ -282,6 +310,7 @@ toggleAuth.addEventListener("click", (e) => {
         authPassword?.setAttribute("minlength", "8");
         authPassword?.removeAttribute("aria-describedby");
         if (passwordRequirements) passwordRequirements.hidden = true;
+        if (authPrivacy) authPrivacy.hidden = true;
     }
 });
 
@@ -405,6 +434,7 @@ authForm.addEventListener("submit", async (e) => {
             toggleAuth.innerText = "Cadastre-se";
             if (authForgotWrap) authForgotWrap.style.display = "";
             authPassword?.setAttribute("autocomplete", "current-password");
+            if (authPrivacy) authPrivacy.hidden = true;
             if (verificationEmailError) {
                 showFirebaseError(verificationEmailError, "A conta foi criada, mas o e-mail de confirmação não foi enviado. Use o link para reenviar.");
             } else {
