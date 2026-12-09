@@ -613,7 +613,7 @@ async function carregarMinhasPerguntas() {
         snapshot.forEach(doc => {
             const data = doc.data();
             html += `
-                    <div style="border-left: 2px solid var(--accent); padding-left: 15px; margin-bottom: 15px; background: rgba(0,255,136,0.05); padding: 10px; border-radius: 4px;">
+                    <div style="border-left: 2px solid var(--accent); padding-left: 15px; margin-bottom: 15px; background: rgba(0, 255, 127,0.05); padding: 10px; border-radius: 4px;">
                         <p style="margin-bottom:5px;">${escapeHTML(data.texto)}</p>
                         <small style="color: var(--text-muted)">Status: <strong style="color: var(--text-bright)">${escapeHTML(questionStatusLabel(data.status))}</strong> - Enviado em: ${escapeHTML(formatFirestoreDate(data.dataHora))}</small>
                     </div>

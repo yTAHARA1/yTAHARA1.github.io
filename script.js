@@ -170,9 +170,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    console.log("%c>>> Inicializando ambiente Emilio Tahara", "color: #00ff88; font-weight: bold; font-family: monospace; font-size: 14px;");
-    console.log("%c[OK] Infraestrutura pronta.", "color: #00ff88; font-family: monospace;");
-    console.log("%c[OK] Segurança validada.", "color: #00ff88; font-family: monospace;");
-    console.log("%c[OK] Python rodando nos bastidores.", "color: #00ff88; font-family: monospace;");
-    console.log("%cQue bom ter você por aqui. Procure os lugares certos para a pessoa certa.", "color: #9ca3af; font-family: monospace;");
+    console.log("%c>>> Inicializando ambiente Emilio Tahara", "color: #00ff7f; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 14px;");
+    console.log("%c[OK] Infraestrutura pronta.", "color: #00ff7f; font-family: 'JetBrains Mono', monospace;");
+    console.log("%c[OK] Segurança validada.", "color: #00ff7f; font-family: 'JetBrains Mono', monospace;");
+    console.log("%c[OK] Python rodando nos bastidores.", "color: #00ff7f; font-family: 'JetBrains Mono', monospace;");
+    console.log("%cQue bom ter você por aqui. Procure os lugares certos para a pessoa certa.", "color: #9ca3af; font-family: 'JetBrains Mono', monospace;");
 });

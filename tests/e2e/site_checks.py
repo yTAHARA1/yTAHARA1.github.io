@@ -406,6 +406,37 @@ def check_console_clean(browser, base):
         ctx.close()
 
 
+# ---------- Task 8: design system ----------
+SITE_FILES = ["styles.css", "script.js", "app.js", "index.html"]
+
+
+def grep_site(pattern: str) -> list:
+    hits = []
+    for f in SITE_FILES:
+        for i, line in enumerate(read(f).splitlines(), 1):
+            if re.search(pattern, line, re.IGNORECASE):
+                hits.append(f"{f}:{i}")
+    return hits
+
+
+@check
+def check_no_offbrand_green(browser, base):
+    hits = grep_site(r"0,\s*255,\s*136|#00ff88|#00df76|0,\s*223,\s*118|#00ff85")
+    assert not hits, f"verde fora do design system em {hits}"
+
+
+@check
+def check_no_generic_mono(browser, base):
+    hits = grep_site(r"font-family:\s*monospace\s*[;\"]")
+    assert not hits, f"monospace genérica em {hits}"
+
+
+@check
+def check_no_offbrand_bg(browser, base):
+    hits = grep_site(r"#050507|10,\s*10,\s*12")
+    assert not hits, f"fundo fora do design system em {hits}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")
