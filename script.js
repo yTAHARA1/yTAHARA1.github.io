@@ -153,11 +153,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const ctaLogin = document.getElementById("cta-login");
+    // Espera a sessão ser conhecida: quem já está logado vai para o Q&A, não para o login.
     ctaLogin?.addEventListener("click", () => {
-        loadApp().then(() => window.portfolioApp?.showSection(ctaLogin.dataset.target || "login"));
+        loadApp()
+            .then(() => window.portfolioApp?.ready)
+            .then(() => window.portfolioApp?.showSection(ctaLogin.dataset.target || "login"));
     });
 
-    if (["#login", "#perguntas", "#admin"].includes(window.location.hash)) {
+    // Cases e certificados vêm do Firebase: carrega antes quando o visitante vai até eles.
+    const contentSections = ["projeto", "certificados"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+    if ("IntersectionObserver" in window && contentSections.length) {
+        const contentObserver = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                contentObserver.disconnect();
+                loadApp();
+            }
+        }, { rootMargin: "600px 0px" });
+        contentSections.forEach((section) => contentObserver.observe(section));
+    }
+
+    if (["#login", "#perguntas", "#admin", "#projeto", "#certificados"].includes(window.location.hash)) {
         loadApp();
     } else {
         window.addEventListener("load", () => {

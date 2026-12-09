@@ -89,7 +89,15 @@ function openFromHash() {
     else if (!currentUser) showSection("login");
 }
 
-window.portfolioApp = { showSection };
+// `ready` resolve depois do primeiro retorno do Firebase Auth, quando já se sabe se há sessão.
+let authKnown = false;
+let resolveReady;
+const ready = new Promise((resolve) => { resolveReady = resolve; });
+window.portfolioApp = {
+    showSection,
+    ready,
+    get authKnown() { return authKnown; }
+};
 
 // Navegação customizada para os itens dinâmicos
 navAdmin.addEventListener("click", (e) => { e.preventDefault(); showSection('admin'); });
@@ -182,6 +190,8 @@ onAuthStateChanged(auth, async (user) => {
     await applyAuthState(user);
     if (!hashHandled) {
         hashHandled = true;
+        authKnown = true;
+        resolveReady();
         openFromHash();
     }
 });

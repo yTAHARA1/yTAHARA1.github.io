@@ -11,7 +11,10 @@ PASS esc_closes_login
 PASS no_firebase_before_load
 PASS cta_early
 PASS mobile_menu_early
-PASS session_restore_hook
+PASS cta_waits_for_session
+PASS cases_load_on_hash
+PASS cases_load_on_scroll
+PASS app_module_ready
 PASS fonts
 PASS og_image
 PASS focus_visible_auth
@@ -26,4 +29,4 @@ PASS no_offbrand_green
 PASS no_generic_mono
 PASS no_offbrand_bg
 PASS titles_mono
-28/28 passaram
+31/31 passaram

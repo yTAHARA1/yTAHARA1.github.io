@@ -227,8 +227,77 @@ def check_mobile_menu_early(browser, base):
         ctx.close()
 
 
+# Registra cada chamada a portfolioApp.showSection e se a sessão já era conhecida naquele momento.
+SHOW_SECTION_SPY = """
+window.__calls = [];
+Object.defineProperty(window, 'portfolioApp', {
+  configurable: true,
+  get() { return window.__pa; },
+  set(v) {
+    const orig = v.showSection;
+    v.showSection = (id) => { window.__calls.push([id, v.authKnown === true]); return orig(id); };
+    window.__pa = v;
+  }
+});
+"""
+
+
 @check
-def check_session_restore_hook(browser, base):
+def check_cta_waits_for_session(browser, base):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx.add_init_script(SHOW_SECTION_SPY)
+    page = ctx.new_page()
+    try:
+        page.goto(base + "/", wait_until="domcontentloaded")
+        page.locator("#cta-login").click(timeout=300)
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+        calls = page.evaluate("window.__calls")
+        assert calls, "showSection não foi chamado"
+        assert all(known for _, known in calls), f"seção aberta antes de a sessão ser conhecida: {calls}"
+    finally:
+        ctx.close()
+
+
+def delayed_load_page(browser, base, path="/"):
+    """Página cujo evento load não dispara (foto do hero fica pendente), para separar 'sob demanda' de 'load+idle'."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    state = {"loaded": False, "app_before_load": False, "pending": []}
+    page.route("**/fotominha_portifolio*", lambda route: state["pending"].append(route))
+    page.on("load", lambda: state.__setitem__("loaded", True))
+    page.on("request", lambda r: state.__setitem__("app_before_load", True)
+            if "/app.js" in r.url and not state["loaded"] else None)
+    page.goto(base + path, wait_until="domcontentloaded")
+    return ctx, page, state
+
+
+@check
+def check_cases_load_on_hash(browser, base):
+    ctx, page, state = delayed_load_page(browser, base, "/#projeto")
+    try:
+        page.wait_for_timeout(1500)
+        assert state["app_before_load"], "app.js não foi pedido ao abrir /#projeto"
+    finally:
+        page.unroute_all(behavior="ignoreErrors")
+        ctx.close()
+
+
+@check
+def check_cases_load_on_scroll(browser, base):
+    ctx, page, state = delayed_load_page(browser, base, "/")
+    try:
+        page.wait_for_timeout(300)
+        assert not state["app_before_load"], "app.js pedido antes de rolar (deveria esperar)"
+        page.locator("#certificados").scroll_into_view_if_needed()
+        page.wait_for_timeout(1000)
+        assert state["app_before_load"], "app.js não foi pedido ao chegar perto de Certificados"
+    finally:
+        page.unroute_all(behavior="ignoreErrors")
+        ctx.close()
+
+
+@check
+def check_app_module_ready(browser, base):
     ctx, page = new_page(browser, base, wait="load")
     try:
         wait_js(page, "window.portfolioApp && typeof window.portfolioApp.showSection === 'function'")
