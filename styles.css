@@ -560,6 +560,14 @@ main > section:not(.hero),
 .delay-1 { transition-delay: 0.2s; }
 .delay-2 { transition-delay: 0.4s; }
 .delay-3 { transition-delay: 0.6s; }
+
+/* Sem JavaScript, nada fica escondido esperando o IntersectionObserver. */
+@media (scripting: none) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
 /* ========================================================= */
 /* RESPONSIVIDADE E BREAKPOINTS                              */
 /* ========================================================= */
@@ -579,7 +587,7 @@ main > section:not(.hero),
         flex-direction: column;
         width: 100%;
     }
-    .hero-actions a, .terminal-actions a, .btn-skip {
+    .hero-actions a, .terminal-actions a {
         width: 100% !important;
         text-align: center;
     }
@@ -1340,22 +1348,32 @@ body::-webkit-scrollbar-thumb:hover {
     50% { background-color: var(--accent-green) }
 }
 
-.btn-skip {
-    background: none;
-    border: 1px dashed var(--border);
-    color: var(--text-dim);
-    padding: 8px 16px;
-    border-radius: 4px;
+/* Logs do boot: aparecem em sequência (< 1 s) sem esconder o conteúdo principal. */
+.terminal-logs {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.8rem;
-    cursor: pointer;
-    transition: var(--transition);
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--border);
 }
 
-.btn-skip:hover {
-    border-color: var(--accent-green);
-    color: var(--accent-green);
-    background-color: var(--accent-green-dim);
+.log-line {
+    display: block;
+    animation: log-in 0.25s ease-out both;
+}
+
+.log-line:nth-child(2) { animation-delay: 0.15s; }
+.log-line:nth-child(3) { animation-delay: 0.3s; }
+.log-line:nth-child(4) { animation-delay: 0.45s; }
+
+.log-err { color: var(--danger); }
+.log-warn { color: var(--warning); }
+.log-ok { color: var(--accent-green); }
+
+@keyframes log-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
 }
 
 /* Acessibilidade: Estado de foco visível e acessível */
@@ -1483,7 +1501,6 @@ footer {
 .btn-primary,
 .btn-secondary,
 .btn-outline,
-.btn-skip,
 .social-btn {
     min-height: 44px;
 }
@@ -2132,6 +2149,16 @@ footer {
     .reveal {
         opacity: 1;
         transform: none;
+    }
+
+    .log-line {
+        animation: none;
+        opacity: 1;
+    }
+
+    .terminal-cursor {
+        animation: none;
+        background-color: var(--accent-green);
     }
 }
 

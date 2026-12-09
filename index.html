@@ -40,7 +40,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=15">
+    <link rel="stylesheet" href="styles.css?v=16">
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",
@@ -77,7 +77,7 @@
 
 <body>
     <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
-    <header class="header reveal">
+    <header class="header">
         <div class="container nav-content">
             <a href="#home" class="logo" aria-label="Emilio Tahara — início">ET<span class="accent">_</span></a>
             <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu"
@@ -98,7 +98,7 @@
     <main id="conteudo-principal">
     <section class="hero" id="home">
         <div class="container hero-content">
-            <div class="hero-text reveal">
+            <div class="hero-text">
                 <div class="window-pane terminal-window" tabindex="0">
                     <div class="window-header">
                         <div class="window-controls">
@@ -109,20 +109,20 @@
                         <span class="window-title">bash - emilio@tahara.dev</span>
                     </div>
                     <div class="window-body terminal-body">
-                        <div class="terminal-logs"
-                            style="font-size: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px dashed var(--border); padding-bottom: 1rem; line-height: 1.4; font-family: 'JetBrains Mono', monospace;">
-                            <span class="text-muted">[etahara_kernel v2.6.7 init]</span><br>
-                            <span style="color: var(--danger)">[ERR] Connection refused to legacy_ad.sys</span><br>
-                            <span style="color: var(--warning)">[WARN] Deprecated dependency in data_sync
-                                module</span><br>
-                            <span style="color: var(--accent-green)">[OK] Security posture validated. Level:
+                        <div class="terminal-logs">
+                            <span class="log-line text-muted">[etahara_kernel v2.6.7 init]</span>
+                            <span class="log-line log-err">[ERR] Connection refused to legacy_ad.sys</span>
+                            <span class="log-line log-warn">[WARN] Deprecated dependency in data_sync
+                                module</span>
+                            <span class="log-line log-ok">[OK] Security posture validated. Level:
                                 Maximum</span>
                         </div>
                         <p class="overline"><span class="accent">></span> Olá, mundo.</p>
                         <h1 id="hero-title">A disciplina do tatame aplicada à vanguarda da <span
                                 class="accent">Infraestrutura</span> e <span class="accent">Automação.</span></h1>
                         <p class="subtitle" id="hero-subtitle">Eu sou Emilio Tahara. Aos 16 anos, atuo na infraestrutura
-                            interna da Solinftec, unindo hardware, compliance e dados.</p>
+                            interna da Solinftec, unindo hardware, compliance e dados.<span class="terminal-cursor"
+                                aria-hidden="true"></span></p>
                         <div class="hero-actions">
                             <a href="#projeto" class="btn-primary">Ver Case Studies</a>
                             <a href="curriculo-emilio-tahara.pdf" class="btn-curriculo"
@@ -135,14 +135,12 @@
                                 </span>
                             </a>
                             <a href="#sobre" class="btn-secondary">Conhecer Meu Perfil</a>
-                            <button id="btn-skip-typing" class="btn-skip" aria-label="Pular efeito de digitação"
-                                style="display: none;">Pular [Esc]</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="hero-image-wrapper reveal delay-2">
+            <div class="hero-image-wrapper">
                 <div class="image-placeholder portrait">
                     <picture>
                         <source type="image/webp"
@@ -566,7 +564,7 @@
         </div>
     </footer>
 
-    <script src="script.js?v=5"></script>
+    <script src="script.js?v=6"></script>
     <script type="module" src="app.js?v=13"></script>
 </body>
 

@@ -44,6 +44,76 @@ def check_config_exclude(browser, base):
     assert "firebase-config.js" not in gi and "firestore.rules" not in gi, ".gitignore ainda lista arquivos versionados"
 
 
+# ---------- Task 2: hero legível ----------
+HERO_TITLE = "A disciplina do tatame aplicada à vanguarda da Infraestrutura e Automação."
+
+
+def new_page(browser, base, w=1440, h=900, js=True, reduced=False, path="/", wait="domcontentloaded"):
+    ctx = browser.new_context(viewport={"width": w, "height": h}, java_script_enabled=js,
+                              reduced_motion="reduce" if reduced else "no-preference")
+    page = ctx.new_page()
+    page.goto(base + path, wait_until=wait)
+    return ctx, page
+
+
+@check
+def check_hero_nojs(browser, base):
+    for w, h in [(1440, 900), (375, 812)]:
+        ctx, page = new_page(browser, base, w, h, js=False)
+        try:
+            page.wait_for_timeout(300)
+            title = page.locator("#hero-title")
+            assert title.is_visible(), f"{w}: título invisível"
+            assert norm(title.inner_text()) == HERO_TITLE, f"{w}: título = {title.inner_text()!r}"
+            assert "Eu sou Emilio Tahara." in page.locator("#hero-subtitle").inner_text(), f"{w}: subtítulo"
+            assert page.locator('a.btn-primary[href="#projeto"]').is_visible(), f"{w}: CTA invisível"
+            assert page.locator("header.header").is_visible(), f"{w}: header invisível"
+            op = page.eval_on_selector(".hero-text", "e => getComputedStyle(e).opacity")
+            assert op == "1", f"{w}: .hero-text opacity {op}"
+            hop = page.eval_on_selector("header.header", "e => getComputedStyle(e).opacity")
+            assert hop == "1", f"{w}: header opacity {hop}"
+        finally:
+            ctx.close()
+
+
+@check
+def check_hero_1s(browser, base):
+    ctx, page = new_page(browser, base)
+    try:
+        page.wait_for_timeout(1000)
+        got = norm(page.locator("#hero-title").inner_text())
+        assert got == HERO_TITLE, f"título aos 1 s = {got!r}"
+        assert page.locator("#btn-skip-typing").count() == 0, "botão Pular ainda existe"
+    finally:
+        ctx.close()
+
+
+@check
+def check_reduced_motion(browser, base):
+    ctx, page = new_page(browser, base, reduced=True)
+    try:
+        ops = page.eval_on_selector_all(".terminal-logs .log-line", "els => els.map(e => getComputedStyle(e).opacity)")
+        assert len(ops) == 4, f"esperava 4 .log-line, achei {len(ops)}"
+        assert all(o == "1" for o in ops), f"opacidades com reduced-motion: {ops}"
+    finally:
+        ctx.close()
+
+
+@check
+def check_logs_animate(browser, base):
+    ctx, page = new_page(browser, base, wait="commit")
+    try:
+        page.wait_for_selector(".terminal-logs .log-line:nth-child(4)", state="attached")
+        page.wait_for_timeout(100)
+        op = float(page.eval_on_selector(".terminal-logs .log-line:nth-child(4)", "e => getComputedStyle(e).opacity"))
+        assert op < 1, f"4ª linha já opaca aos ~100 ms ({op})"
+        page.wait_for_timeout(1400)
+        ops = page.eval_on_selector_all(".terminal-logs .log-line", "els => els.map(e => getComputedStyle(e).opacity)")
+        assert all(o == "1" for o in ops), f"aos 1,5 s: {ops}"
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")
