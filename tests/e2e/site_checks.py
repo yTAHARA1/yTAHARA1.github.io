@@ -236,6 +236,41 @@ def check_session_restore_hook(browser, base):
         ctx.close()
 
 
+# ---------- Task 5: fontes e imagem social ----------
+@check
+def check_fonts(browser, base):
+    ctx, page = new_page(browser, base, wait="load")
+    try:
+        hrefs = page.eval_on_selector_all('link[rel="stylesheet"]', "els => els.map(e => e.href)")
+        assert any("Inter:wght@400..800" in h for h in hrefs), f"Inter não é variável: {hrefs}"
+        pre = page.locator('link[rel="preload"][href="fonts/jetbrains-mono.woff2"][as="font"][type="font/woff2"][crossorigin]')
+        assert pre.count() == 1, "preload da JetBrains Mono ausente"
+        page.evaluate("document.fonts.ready.then(() => true)")
+        assert page.evaluate("document.fonts.check('16px \"JetBrains Mono\"')"), "JetBrains Mono não carregou"
+        assert page.evaluate("document.fonts.check('600 16px Inter')"), "Inter 600 não disponível"
+    finally:
+        ctx.close()
+
+
+@check
+def check_og_image(browser, base):
+    ctx, page = new_page(browser, base, js=False)
+    try:
+        og = page.get_attribute('meta[property="og:image"]', "content")
+        assert og.endswith("/social-preview.jpg"), f"og:image = {og}"
+        assert page.get_attribute('meta[property="og:image:width"]', "content") == "1200"
+        assert page.get_attribute('meta[property="og:image:height"]', "content") == "630"
+        assert page.get_attribute('meta[property="og:image:type"]', "content") == "image/jpeg"
+        assert page.get_attribute('meta[name="twitter:image"]', "content").endswith("/social-preview.jpg")
+        f = ROOT / "social-preview.jpg"
+        assert f.exists() and f.stat().st_size < 200_000, f"tamanho: {f.stat().st_size if f.exists() else 'inexistente'}"
+        page.goto(base + "/social-preview.jpg")
+        dims = page.evaluate("[document.images[0].naturalWidth, document.images[0].naturalHeight]")
+        assert dims == [1200, 630], f"dimensões {dims}"
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")
