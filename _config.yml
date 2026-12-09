@@ -1,0 +1,11 @@
+# GitHub Pages (Jekyll): arquivos internos que não devem ser publicados.
+exclude:
+  - firestore.rules
+  - firebase.json
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - SECURITY.md
+  - tests
+  - docs
+  - node_modules
