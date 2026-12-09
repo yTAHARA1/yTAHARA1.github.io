@@ -440,7 +440,7 @@ async function carregarProjetosPublicos() {
             const imageUrl = sanitizePublicUrl(p.imagemURL);
             const projectUrl = sanitizePublicUrl(p.link);
             html += `
-                <div class="window-pane reveal active" tabindex="0">
+                <div class="window-pane reveal active">
                     <div class="window-header">
                         <div class="window-controls">
                             <span class="control-dot close"></span>
@@ -481,7 +481,7 @@ function carregarQnAPublico() {
             const p = doc.data();
             count++;
             html += `
-                    <div class="window-pane reveal active" style="border-left: 3px solid var(--accent-green); display: flex; flex-direction: column; justify-content: space-between;" tabindex="0">
+                    <div class="window-pane reveal active" style="border-left: 3px solid var(--accent-green); display: flex; flex-direction: column; justify-content: space-between;">
                         <div class="window-header">
                             <div class="window-controls">
                                 <span class="control-dot close"></span>
@@ -537,7 +537,7 @@ async function carregarCertificadosPublicos() {
             const imageUrl = sanitizePublicUrl(c.imagemURL);
             const certificateUrl = sanitizePublicUrl(c.link);
             html += `
-                <div class="window-pane reveal active" tabindex="0">
+                <div class="window-pane reveal active">
                     <div class="window-header">
                         <div class="window-controls">
                             <span class="control-dot close"></span>

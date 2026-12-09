@@ -1,0 +1,20 @@
+01. a | Ir para o conteúdo | anel=true
+02. a | ET _ Emilio Tahara — início | anel=true
+03. a | Sobre | anel=true
+04. a | Especialidades | anel=true
+05. a | Certificados | anel=true
+06. a | Case Studies | anel=true
+07. a | Ver Case Studies | anel=true
+08. a | ↓ Baixar currículo PDF · 1 página | anel=true
+09. a | Conhecer Meu Perfil | anel=true
+10. a | Ver Projeto | anel=true
+11. a | Ver Projeto | anel=true
+12. a | Ver Projeto | anel=true
+13. a | Ver Projeto | anel=true
+14. button#cta-login | Entrar / Cadastrar | anel=true
+15. a | LinkedIn | anel=true
+16. a | GitHub | anel=true
+17. a | Email | anel=true
+18. a | Instagram | anel=true
+
+18 paradas; sem anel visível: 0

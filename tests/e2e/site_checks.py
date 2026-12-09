@@ -271,6 +271,77 @@ def check_og_image(browser, base):
         ctx.close()
 
 
+# ---------- Task 6: acessibilidade e mobile ----------
+@check
+def check_focus_visible_auth(browser, base):
+    ctx, page = new_page(browser, base, path="/#login")
+    try:
+        page.locator("#login").wait_for(state="visible", timeout=10000)
+        page.locator("#auth-email").focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        style = page.eval_on_selector("#auth-email", "e => [document.activeElement === e, getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth]")
+        assert style[0], "#auth-email não recebeu foco pelo teclado"
+        assert style[1] == "solid" and style[2] != "0px", f"sem anel de foco: {style[1]} {style[2]}"
+    finally:
+        ctx.close()
+
+
+@check
+def check_curriculo_label(browser, base):
+    ctx, page = new_page(browser, base, js=False)
+    try:
+        label = page.get_attribute(".btn-curriculo", "aria-label")
+        visible = norm(page.locator(".btn-curriculo").inner_text().replace("↓", ""))
+        assert label is None or visible in norm(label), f"aria-label {label!r} não contém o texto visível {visible!r}"
+    finally:
+        ctx.close()
+
+
+@check
+def check_logo_label(browser, base):
+    ctx, page = new_page(browser, base, js=False)
+    try:
+        label = page.get_attribute(".logo", "aria-label")
+        assert label is None, f"logo com aria-label {label!r} (não contém o texto visível ET_)"
+        assert "Emilio Tahara" in page.locator(".logo").inner_text(), "logo sem nome acessível"
+        assert page.locator(".logo").bounding_box()["width"] < 120, "texto oculto do logo está visível"
+    finally:
+        ctx.close()
+
+
+@check
+def check_no_static_tabindex(browser, base):
+    ctx, page = new_page(browser, base, wait="load")
+    try:
+        wait_js(page, "document.querySelectorAll('#projetos-lista .window-pane').length >= 1")
+        wait_js(page, "document.querySelectorAll('#certificados-lista .window-pane').length >= 1")
+        sel = ".terminal-window, .grid-especialidades .window-pane, #projetos-lista .window-pane, #certificados-lista .window-pane"
+        n = page.eval_on_selector_all(sel, "els => els.filter(e => e.hasAttribute('tabindex')).length")
+        assert n == 0, f"{n} janelas sem interação ainda com tabindex"
+    finally:
+        ctx.close()
+
+
+@check
+def check_mobile_order(browser, base):
+    ctx, page = new_page(browser, base, 375, 812, js=False)
+    try:
+        t = page.locator("#hero-title").bounding_box()
+        img = page.locator(".hero-image-wrapper").bounding_box()
+        assert t["y"] < img["y"], "foto acima do título no mobile"
+        assert t["y"] + t["height"] < 812, f"título termina abaixo da dobra ({t['y'] + t['height']:.0f}px)"
+    finally:
+        ctx.close()
+
+
+@check
+def check_text_dim_unused_small(browser, base):
+    css = read("styles.css")
+    hits = [i + 1 for i, line in enumerate(css.splitlines()) if re.search(r"(?<!-)color:\s*var\(--text-dim\)", line)]
+    assert not hits, f"color: var(--text-dim) nas linhas {hits}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")
