@@ -437,6 +437,20 @@ def check_no_offbrand_bg(browser, base):
     assert not hits, f"fundo fora do design system em {hits}"
 
 
+# ---------- Task 9: títulos de seção em JetBrains Mono ----------
+@check
+def check_titles_mono(browser, base):
+    ctx, page = new_page(browser, base, js=False)
+    try:
+        for sel in [".section-title", ".sobre-text h2", ".footer-content h2", ".participe-box h2"]:
+            fam = page.eval_on_selector(sel, "e => getComputedStyle(e).fontFamily")
+            assert fam.startswith('"JetBrains Mono"'), f"{sel}: {fam}"
+        body = page.eval_on_selector(".sobre-text p", "e => getComputedStyle(e).fontFamily")
+        assert body.startswith("Inter"), f"corpo deixou de ser Inter: {body}"
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")

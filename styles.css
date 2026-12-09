@@ -57,6 +57,12 @@ h1, h2, h3, h4 {
     font-weight: 700;
 }
 
+/* Títulos de seção na fonte do terminal (design system). h3 fica em Inter: é o título dos cards. */
+h2 {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.02em;
+}
+
 a {
     text-decoration: none;
     color: inherit;
